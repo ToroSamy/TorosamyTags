@@ -1,0 +1,6 @@
+default-tag-holder: "&7&l默认占位"
+not-set-holder: "&7&l初出茅庐"
+# 之前用的DeluxeTags 懒得换 默认就用这个吧(
+default-permission-prefix: "deluxetags.tag"
+join-refresh: false 
+quit-refresh: true 
