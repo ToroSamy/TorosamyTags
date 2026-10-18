@@ -1,8 +1,15 @@
 package net.torosamy.torosamyTags.tags;
 
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyTags.utils.ConfigUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Tag {
     private final String name;
@@ -10,6 +17,10 @@ public class Tag {
     private final String tag;
     
     private final String permission;
+    
+    private final List<String> commands = new ArrayList<>();
+    
+    private final Map<String, List<String>> denyCommands = new HashMap<>();
     
     public Tag(ConfigurationSection config, String name) {
         this.name = name;
@@ -21,6 +32,16 @@ public class Tag {
             permission = ConfigUtil.mainConfig.defaultPermissionPrefix + "." + name;
         }
         this.permission =  permission;
+        
+        this.commands.addAll(config.getStringList("commands"));
+
+        ConfigurationSection section = config.getConfigurationSection("denyCommands");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                this.denyCommands.put(key, section.getStringList(key));
+            }
+        }
+
     }
     
     public YamlConfiguration generateConfig() {
@@ -29,6 +50,10 @@ public class Tag {
         config.set(name + ".tag", tag);
         config.set(name + ".permission", permission);
         return config;
+    }
+    
+    public void execute(Player target) {
+        TorosamyCoreAPI.runCommands(target, commands, denyCommands);
     }
 
     public String getName() {

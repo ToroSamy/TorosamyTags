@@ -3,6 +3,7 @@ package net.torosamy.torosamyTags;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyTags.api.TagPlaceholderAPI;
 import net.torosamy.torosamyTags.api.TorosamyTagsAPI;
+import net.torosamy.torosamyTags.scheduler.PowerTask;
 import net.torosamy.torosamyTags.utils.CommandUtil;
 import net.torosamy.torosamyTags.utils.ConfigUtil;
 import net.torosamy.torosamyTags.utils.ListenerUtil;
@@ -24,6 +25,7 @@ public final class TorosamyTags extends JavaPlugin {
         TorosamyTagsAPI.loadPlayers();
         ListenerUtil.registerListener();
         TAG_PLACEHOLDER_API.register();
+        new PowerTask().runTaskTimer(this, 0L, 20L);
         
         Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a插件 &eTorosamyTags &a成功开启喵~"));
     }
