@@ -21,6 +21,8 @@ public class Tag {
     private final List<String> commands = new ArrayList<>();
     
     private final Map<String, List<String>> denyCommands = new HashMap<>();
+
+    private final Map<String, String> holders = new HashMap<>();
     
     public Tag(ConfigurationSection config, String name) {
         this.name = name;
@@ -35,10 +37,20 @@ public class Tag {
         
         this.commands.addAll(config.getStringList("commands"));
 
-        ConfigurationSection section = config.getConfigurationSection("denyCommands");
-        if (section != null) {
-            for (String key : section.getKeys(false)) {
-                this.denyCommands.put(key, section.getStringList(key));
+        ConfigurationSection denySection = config.getConfigurationSection("denyCommands");
+        if (denySection != null) {
+            for (String key : denySection.getKeys(false)) {
+                this.denyCommands.put(key, denySection.getStringList(key));
+            }
+        }
+
+        ConfigurationSection holderSection = config.getConfigurationSection("holders");
+        if (holderSection != null) {
+            for (String key : holderSection.getKeys(false)) {
+                String value = holderSection.getString(key, null);
+                if (value != null) {
+                    holders.put(key, value);
+                }
             }
         }
 
@@ -53,7 +65,7 @@ public class Tag {
     }
     
     public void execute(Player target) {
-        TorosamyCoreAPI.runCommands(target, commands, denyCommands);
+        TorosamyCoreAPI.runScripts(target, commands, denyCommands, holders);
     }
 
     public String getName() {
