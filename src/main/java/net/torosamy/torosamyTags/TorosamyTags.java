@@ -11,10 +11,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class TorosamyTags extends JavaPlugin {
-    public static TorosamyTags instance;
-
     public static final TagPlaceholderAPI TAG_PLACEHOLDER_API = new TagPlaceholderAPI();
-    
+
+    private static TorosamyTags instance;
+
     @Override
     public void onEnable() {
         instance = this;
@@ -27,15 +27,20 @@ public final class TorosamyTags extends JavaPlugin {
         TAG_PLACEHOLDER_API.register();
         new PowerTask().runTaskTimer(this, 0L, 20L);
         
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a插件 &eTorosamyTags &a成功开启喵~"));
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyTags &a成功开启喵~"));
     }
 
     @Override
     public void onDisable() {
         ConfigUtil.saveConfig();
-        TorosamyTagsAPI.savePlayers();
+        TorosamyTagsAPI.save();
         TAG_PLACEHOLDER_API.unregister();
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c插件 &eTorosamyTags &c成功关闭喵~"));
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c作者 &eTorosamy|yweiyang"));
+        instance = null;
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c插件 &eTorosamyTags &c成功关闭喵~"));
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c作者 &eTorosamy|yweiyang"));
+    }
+
+    public static TorosamyTags getInstance() {
+        return instance;
     }
 }

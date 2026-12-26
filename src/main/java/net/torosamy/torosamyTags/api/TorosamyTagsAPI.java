@@ -6,7 +6,13 @@ import net.torosamy.torosamyTags.TorosamyTags;
 import net.torosamy.torosamyTags.tags.Tag;
 import net.torosamy.torosamyTags.utils.ConfigUtil;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,79 +21,72 @@ import java.util.Map;
 
 public class TorosamyTagsAPI {
     private static final Map<String, Tag> tags = new HashMap<>();
-    
-    private static final ConfigFile tagConfigFile = new ConfigFile(TorosamyTags.instance, "tags.yml");
-    
+
     private static final Map<String, String> players = new HashMap<>();
-    
-    private static final ConfigFile playerConfigFile = new ConfigFile(TorosamyTags.instance, "player.yml");
-    
+
     public static void setTag(String playerName, String tagName) {
         players.put(playerName, tagName);
     }
-    
-    public static Tag getTag(String tagName) {
-        return tags.get(tagName);
-    }
-    
-    public static void clearTag(String playerName) {
+
+    public static void clearTag(@NonNull String playerName) {
         players.remove(playerName);
     }
-    
-    public static void loadPlayer(String playerName) {
-        YamlConfiguration config = playerConfigFile.getConfig();
-        String tagName = config.getString(playerName);
+
+    public static @Nullable Tag getTag(@NonNull String tagName) {
+        return tags.get(tagName);
+    }
+
+    public static @Nullable Tag getTag(@NotNull OfflinePlayer player) {
+        String tagName = players.get(player.getName());
         if (tagName == null) {
-            players.remove(playerName);
+            players.remove(player.getName());
+            return null;
+        }
+
+        Tag tag = tags.get(tagName);
+        if (tag == null) {
+            players.remove(player.getName());
+            return null;
+        }
+
+        return tag;
+    }
+
+    public static void load(Player player) {
+        YamlConfiguration config = new ConfigFile(TorosamyTags.getInstance(), "player.yml").getConfig();
+        String tagName = config.getString(player.getName(), null);
+        if (tagName == null) {
+            players.remove(player.getName());
             return;
         }
         Tag tag = tags.get(tagName);
-        
+
         if (tag == null) {
-            players.remove(playerName);
+            players.remove(player.getName());
             return;
         }
 
-        players.put(playerName, tag.getName());
+        players.put(player.getName(), tag.getName());
     }
 
-    public static void savePlayer(String playerName) {
-        YamlConfiguration config = playerConfigFile.getConfig();
-        String tagName = players.get(playerName);
-        
+    public static void save(Player player) {
+        ConfigFile configFile = new ConfigFile(TorosamyTags.getInstance(), "player.yml");
+
+        YamlConfiguration config = configFile.getConfig();
+        String tagName = players.get(player.getName());
+
         if (tagName == null || tags.get(tagName) == null) {
-            config.set(playerName, null);
+            config.set(player.getName(), null);
         } else {
-            config.set(playerName, tagName);
+            config.set(player.getName(), tagName);
         }
 
-        File file = playerConfigFile.getFile();
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-    
-    public static String getHolder(String playerName) {
-        String tagName = players.get(playerName);
-
-        if (tagName == null) {
-            return ConfigUtil.mainConfig.notSetHolder;
-        }
-        
-        Tag tag = tags.get(tagName);
-        if (tag == null) {
-            players.remove(playerName);
-            return ConfigUtil.mainConfig.notSetHolder;
-        }
-        
-        return tag.getTag();
+        configFile.save(config);
     }
     
     public static void loadPlayers() {
         players.clear();
-        YamlConfiguration config = playerConfigFile.getConfig();
+        YamlConfiguration config = new ConfigFile(TorosamyTags.getInstance(), "player.yml").getConfig();
 
         for (String it : config.getKeys(false)) {
             String name = config.getString(it, null);
@@ -104,42 +103,27 @@ public class TorosamyTagsAPI {
         }
     }
 
-    public static void savePlayers() {
-        YamlConfiguration config = playerConfigFile.getConfig();
+    public static void loadTags() {
+        tags.clear();
+        YamlConfiguration config = new ConfigFile(TorosamyTags.getInstance(), "tags.yml").getConfig();
+        for (String it : config.getKeys(false)) {
+            ConfigurationSection section = config.getConfigurationSection(it);
+            if (section == null) {
+                continue;
+            }
+            tags.put(it, new Tag(section, it));
+        }
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(ConfigUtil.langConfig.loadTagsMessage.replace("%amount%", String.valueOf(tags.size()))));
+    }
+
+    public static void save() {
+        YamlConfiguration config = new YamlConfiguration();
 
         for (String it : players.keySet()) {
             config.set(it, players.get(it));
         }
-        
-        File file = playerConfigFile.getFile();
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+
+        new ConfigFile(TorosamyTags.getInstance(), "player.yml").save(config);
     }
-    
-    public static void loadTags() {
-        tags.clear();
-        YamlConfiguration config = tagConfigFile.getConfig();
-        for (String it : config.getKeys(false)) {
-            tags.put(it, new Tag(config.getConfigurationSection(it), it));
-        }
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format(ConfigUtil.langConfig.loadTagsMessage.replace("%amount%", String.valueOf(tags.size()))));
-    }
-    
-    public static void saveItems() {
-        YamlConfiguration config = tagConfigFile.getConfig();
-        
-        for (Tag tag : tags.values()) {
-            config.set(tag.getName(), tag.generateConfig());
-        }
-        
-        File file = tagConfigFile.getFile();
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
+
 }

@@ -12,7 +12,7 @@ public class UpdateListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         if (ConfigUtil.mainConfig.joinRefresh) {
-            TorosamyTagsAPI.loadPlayer(event.getPlayer().getName());
+            TorosamyTagsAPI.load(event.getPlayer());
         }
         
     }
@@ -20,7 +20,7 @@ public class UpdateListener implements Listener {
     @EventHandler
     public void onLeave(PlayerQuitEvent event) {
         if (ConfigUtil.mainConfig.quitRefresh) {
-            TorosamyTagsAPI.savePlayer(event.getPlayer().getName());
+            TorosamyTagsAPI.save(event.getPlayer());
         }
     }
 }

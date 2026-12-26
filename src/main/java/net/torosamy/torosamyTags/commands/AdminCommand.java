@@ -18,6 +18,6 @@ public class AdminCommand {
         TorosamyTagsAPI.loadTags();
         TorosamyTagsAPI.loadPlayers();
         
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.reloadMessage));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage));
     }
 }

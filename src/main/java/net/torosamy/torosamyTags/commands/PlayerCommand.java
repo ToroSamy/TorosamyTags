@@ -14,33 +14,32 @@ import org.incendo.cloud.annotations.Permission;
 
 public class PlayerCommand {
     @Command(value = "tags set <tag> <player>")
-    @Permission("torosamytags.set")
+    @Permission("torosamytags.set.other")
     @CommandDescription("佩戴成就")
     public void setTag(CommandSender sender, @Argument("tag") String tagName, @Argument("player") Player player) {
-        Tag tag = TorosamyTagsAPI.getTag(tagName);
+        Tag newTag = TorosamyTagsAPI.getTag(tagName);
+        Tag oldTag = TorosamyTagsAPI.getTag(player);
 
-        if (tag == null) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.tagNotFound));
+        if (newTag == null || oldTag == null) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tagNotFound));
             return;
         }
         
-        if (!player.hasPermission(tag.getPermission())) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.refuseSetTag));
+        if (!player.hasPermission(newTag.getPermission())) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.refuseSetTag));
             return;
         }
 
-        String oldHolder = TorosamyTagsAPI.getHolder(player.getName());
 
         TorosamyTagsAPI.setTag(player.getName(), tagName);
 
-        Component component = MessageUtil.component(
-                ConfigUtil.langConfig.setTagSuccessful
-                        .replaceAll("%old_tag%", oldHolder)
-                        .replaceAll("%new_tag%", tag.getTag())
-        );
+        String message = ConfigUtil.langConfig.setTagSuccessful
+                .replace("%old_tag%", oldTag.getTag())
+                .replace("%new_tag%", newTag.getTag());
 
+
+        Component component = MessageUtil.component(message);
         sender.sendMessage(component);
-        
         if (!sender.getName().equals(player.getName())) {
             player.sendMessage(component);
         }
@@ -57,20 +56,18 @@ public class PlayerCommand {
     @Permission("torosamytags.clear")
     @CommandDescription("卸载成就")
     public void clearTag(CommandSender sender, @Argument("player") Player player) {
-        String oldHolder = TorosamyTagsAPI.getHolder(player.getName());
-        
-        String newHolder = ConfigUtil.mainConfig.notSetHolder;
-        
+        Tag oldTag = TorosamyTagsAPI.getTag(player);
+
+        String oldHolder = oldTag == null ? ConfigUtil.mainConfig.notSetHolder : oldTag.getTag();
+
         TorosamyTagsAPI.clearTag(player.getName());
-        
-        Component component = MessageUtil.component(
-                ConfigUtil.langConfig.setTagSuccessful
-                        .replaceAll("%old_tag%", oldHolder)
-                        .replaceAll("%new_tag%", newHolder)
-        );
 
+        String message = ConfigUtil.langConfig.setTagSuccessful
+                .replace("%old_tag%", oldHolder)
+                .replace("%new_tag%", ConfigUtil.mainConfig.notSetHolder);
+
+        Component component = MessageUtil.component(message);
         sender.sendMessage(component);
-
         if (!sender.getName().equals(player.getName())) {
             player.sendMessage(component);
         }

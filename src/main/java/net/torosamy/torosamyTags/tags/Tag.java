@@ -5,6 +5,7 @@ import net.torosamy.torosamyTags.utils.ConfigUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,19 +13,19 @@ import java.util.List;
 import java.util.Map;
 
 public class Tag {
-    private final String name;
+    private @NonNull final String name;
     
-    private final String tag;
+    private @NonNull final String tag;
     
-    private final String permission;
+    private @NonNull final String permission;
     
-    private final List<String> commands = new ArrayList<>();
+    private @NonNull final List<String> commands = new ArrayList<>();
     
-    private final Map<String, List<String>> denyCommands = new HashMap<>();
+    private @NonNull final Map<String, List<String>> denyCommands = new HashMap<>();
 
-    private final Map<String, String> holders = new HashMap<>();
+    private @NonNull final Map<String, String> holders = new HashMap<>();
     
-    public Tag(ConfigurationSection config, String name) {
+    public Tag(ConfigurationSection config, @NonNull String name) {
         this.name = name;
         
         this.tag = config.getString("tag", ConfigUtil.mainConfig.defaultTagHolder);
@@ -55,28 +56,20 @@ public class Tag {
         }
 
     }
-    
-    public YamlConfiguration generateConfig() {
-        YamlConfiguration config = new YamlConfiguration();
-        config.set("name", name);
-        config.set(name + ".tag", tag);
-        config.set(name + ".permission", permission);
-        return config;
-    }
-    
+
     public void execute(Player target) {
         TorosamyCoreAPI.runScripts(target, commands, denyCommands, holders);
     }
 
-    public String getName() {
+    public @NonNull String getName() {
         return name;
     }
 
-    public String getTag() {
+    public @NonNull String getTag() {
         return tag;
     }
 
-    public String getPermission() {
+    public @NonNull String getPermission() {
         return permission;
     }
 }

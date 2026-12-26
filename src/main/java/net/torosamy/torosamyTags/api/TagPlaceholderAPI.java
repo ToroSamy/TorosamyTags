@@ -1,38 +1,45 @@
 package net.torosamy.torosamyTags.api;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.torosamy.torosamyCore.item.data.ToolData;
 import net.torosamy.torosamyTags.TorosamyTags;
+import net.torosamy.torosamyTags.tags.Tag;
+import net.torosamy.torosamyTags.utils.ConfigUtil;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class TagPlaceholderAPI extends PlaceholderExpansion {
     @Override
-    public @NotNull String getIdentifier() {
+    public @NonNull String getIdentifier() {
         return "deluxetags";
     }
  
     @Override
-    public @NotNull String getAuthor() {
+    public @NonNull String getAuthor() {
         return "Torosamy";
     }
 
     @Override
-    public @NotNull String getVersion() {
-        return TorosamyTags.instance.getDescription().getVersion();
+    public @NonNull String getVersion() {
+        return TorosamyTags.getInstance().getDescription().getVersion();
     }
 
     @Override
-    public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+    public @Nullable String onRequest(OfflinePlayer player, @NonNull String params) {
         if ("tag".equals(params)) {
-            return TorosamyTagsAPI.getHolder(player.getName());
+            Tag tag = TorosamyTagsAPI.getTag(player);
+            if (tag == null) {
+                return ConfigUtil.mainConfig.notSetHolder;
+            }
+            return tag.getTag();
         }
         return null;
     }
 
     @Override
-    public @Nullable String onPlaceholderRequest(Player player, @NotNull String params) {
+    public @Nullable String onPlaceholderRequest(Player player, @NonNull String params) {
         return onRequest(player, params);
     }
 }

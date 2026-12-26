@@ -7,7 +7,7 @@ import net.torosamy.torosamyTags.commands.AdminCommand;
 import net.torosamy.torosamyTags.commands.PlayerCommand;
 
 public class CommandUtil {
-    private static final CommandManager commandManager = new CommandManager(TorosamyTags.instance);
+    private static final CommandManager commandManager = new CommandManager(TorosamyTags.getInstance());
 
     public static final AdminCommand ADMIN_COMMAND = new AdminCommand();
     public static final PlayerCommand PLAYER_COMMAND = new PlayerCommand();

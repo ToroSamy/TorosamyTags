@@ -10,7 +10,7 @@ public class PowerTask extends BukkitRunnable {
     @Override
     public void run() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            Tag tag = TorosamyTagsAPI.getTag(player.getName());
+            Tag tag = TorosamyTagsAPI.getTag(player);
             
             if (tag == null) {
                 continue;
