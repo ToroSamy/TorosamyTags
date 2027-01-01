@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class TorosamyTagsAPI {
@@ -125,5 +126,7 @@ public class TorosamyTagsAPI {
 
         new ConfigFile(TorosamyTags.getInstance(), "player.yml").save(config);
     }
-
+    public static List<String> tagNames() {
+        return tags.keySet().stream().toList();
+    }
 }

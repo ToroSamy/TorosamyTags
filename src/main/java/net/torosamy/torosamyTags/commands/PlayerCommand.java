@@ -7,34 +7,37 @@ import net.torosamy.torosamyTags.tags.Tag;
 import net.torosamy.torosamyTags.utils.ConfigUtil;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.incendo.cloud.annotations.Argument;
-import org.incendo.cloud.annotations.Command;
-import org.incendo.cloud.annotations.CommandDescription;
-import org.incendo.cloud.annotations.Permission;
+import org.incendo.cloud.annotations.*;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
+import org.incendo.cloud.context.CommandContext;
+import org.incendo.cloud.context.CommandInput;
+
+import java.util.List;
 
 public class PlayerCommand {
-    @Command(value = "tags set <tag> <player>")
+    @Command(value = "tags set <tag> <player> [force]")
     @Permission("torosamytags.set.other")
     @CommandDescription("佩戴成就")
-    public void setTag(CommandSender sender, @Argument("tag") String tagName, @Argument("player") Player player) {
+    public void setTag(CommandSender sender, @Argument(value = "tag", suggestions = "tag") String tagName, @Argument("player") Player player, @Argument("force")@Default("false") Boolean force) {
         Tag newTag = TorosamyTagsAPI.getTag(tagName);
-        Tag oldTag = TorosamyTagsAPI.getTag(player);
-
-        if (newTag == null || oldTag == null) {
+        if (newTag == null) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tagNotFound));
             return;
         }
-        
-        if (!player.hasPermission(newTag.getPermission())) {
+
+        if (!force && !player.hasPermission(newTag.getPermission())) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.refuseSetTag));
             return;
         }
 
+        Tag oldTag = TorosamyTagsAPI.getTag(player);
+
+        String oldHolder = oldTag == null ? ConfigUtil.mainConfig.notSetHolder : oldTag.getTag();
 
         TorosamyTagsAPI.setTag(player.getName(), tagName);
 
         String message = ConfigUtil.langConfig.setTagSuccessful
-                .replace("%old_tag%", oldTag.getTag())
+                .replace("%old_tag%", oldHolder)
                 .replace("%new_tag%", newTag.getTag());
 
 
@@ -48,8 +51,8 @@ public class PlayerCommand {
     @Command(value = "tags set <tag>")
     @Permission("torosamytags.set")
     @CommandDescription("佩戴成就")
-    public void setTag(Player sender, @Argument("tag") String tagName) {
-        setTag(sender, tagName, sender);
+    public void setTag(Player sender, @Argument(value = "tag", suggestions = "tag") String tagName) {
+        setTag(sender, tagName, sender, false);
     }
 
     @Command(value = "tags clear <player>")
@@ -71,5 +74,10 @@ public class PlayerCommand {
         if (!sender.getName().equals(player.getName())) {
             player.sendMessage(component);
         }
+    }
+
+    @Suggestions("tag")
+    public List<String> tags(CommandContext<CommandSender> context, CommandInput input) {
+        return TorosamyTagsAPI.tagNames();
     }
 }
